@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 4-10 Book Labels - Enhanced (gemini-code-1797778051407)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 9mm;
+  }
+  body {
+    font-family: "Noto Sans Sinhala", "Iskoola Pota", Arial, sans-serif;
+    margin: 0;
+    padding: 12px;
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+  .toolbar {
+    max-width: 1020px;
+    margin: 0 auto 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.4fr 0.7fr 0.6fr 1.5fr;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  }
+  .row-span {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 2.2fr auto auto auto auto;
+    gap: 8px;
+    align-items: end;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .row-extra {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+  }
+  .field-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #334155;
+  }
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+  }
+  .btn {
+    padding: 0 13px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    height: 38px;
+    white-space: nowrap;
+  }
+  .btn-add { background: #0f766e; color: #fff; }
+  .btn-add:hover { background: #115e59; }
+  .btn-checked { background: #0f172a; color: #fff; }
+  .btn-checked:hover { background: #1e293b; }
+  .btn-clear { background: #e2e8f0; color: #0f172a; }
+  .btn-clear:hover { background: #cbd5e1; }
+  .btn-print { background: #1d4ed8; color: #fff; }
+  .btn-print:hover { background: #1e40af; }
+  .btn-soft { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
+  .btn-soft:hover { background: #e2e8f0; }
+
+  .sheet {
+    max-width: 1020px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 8mm;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7.5mm;
+  }
+  .label {
+    position: relative;
+    border: 2px solid #0f172a;
+    outline: 1px dashed #94a3b8;
+    outline-offset: 2px;
+    border-radius: 8px;
+    padding: 12px 15px;
+    line-height: 1.6;
+    box-sizing: border-box;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #fff;
+  }
+  .controls-top {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .qty-btn, .btn-remove {
+    border: none;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .qty-btn { background: #e2e8f0; color: #0f172a; }
+  .btn-remove { background: #fee2e2; color: #991b1b; }
+  .title {
+    font-weight: 700;
+    font-size: 22px;
+    border-bottom: 1.5px dashed #475569;
+    padding-bottom: 6px;
+    padding-right: 82px;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
+  .meta {
+    font-size: 16px;
+    color: #1e293b;
+  }
+  .meta span.val {
+    font-weight: 700;
+    color: #000;
+  }
+  .status-note {
+    margin-left: auto;
+    font-size: 12.5px;
+    color: #475569;
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .controls-top { display: none; }
+    .sheet { box-shadow: none; padding: 0; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="field-group">
+    <label for="inpName">ශිෂ්‍යයාගේ නම</label>
+    <input id="inpName" type="text" value="තෙදස් ලෝසිලු බණ්ඩාර" oninput="saveAndRender()">
+  </div>
+  <div class="field-group">
+    <label for="inpClass">ශ්‍රේණිය</label>
+    <input id="inpClass" type="text" value="4 ශ්‍රේණිය" oninput="saveAndRender()">
+  </div>
+  <div class="field-group">
+    <label for="selSection">පන්ති අකුර</label>
+    <select id="selSection" onchange="saveAndRender()">
+      <option value="">—</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="C">C</option>
+      <option value="D">D</option>
+    </select>
+  </div>
+  <div class="field-group">
+    <label for="inpSchool">පාසල</label>
+    <input id="inpSchool" type="text" value="අම්/ විහාරමහාදේවී ප්‍රාථමික විද්‍යාලය" oninput="saveAndRender()">
+  </div>
+
+  <div class="row-span">
+    <div class="field-group">
+      <label for="selCat">කාණ්ඩය</label>
+      <select id="selCat" onchange="populateDropdown()">
+        <option value="ALL">සියලුම කාණ්ඩ</option>
+        <option value="මූලික විෂයන් (4–10)">මූලික විෂයන් (4–10)</option>
+        <option value="ප්‍රාථමික (4–5)">ප්‍රාථමික (4–5)</option>
+        <option value="කනිෂ්ඨ ද්විතීයික (6–9)">කනිෂ්ඨ ද්විතීයික (6–9)</option>
+        <option value="10 ශ්‍රේණිය (සා/පෙළ)">10 ශ්‍රේණිය (සා/පෙළ)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="selChecklist">Checklist Dropdown</label>
+      <select id="selChecklist"></select>
+    </div>
+    <button class="btn btn-add" onclick="addSelected()">+ එක් කරන්න</button>
+    <button class="btn btn-checked" onclick="loadChecked()">Tick කළ ඒවා</button>
+    <button class="btn btn-clear" onclick="clearLabels()">හිස් කරන්න</button>
+    <button class="btn btn-print" onclick="window.print()">Print / PDF</button>
+  </div>
+
+  <div class="row-extra">
+    <input id="inpCustom" type="text" placeholder="අමතර විෂය / පොත (උදා: පරිවර්තන පොත)" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #94a3b8;border-radius:6px;font-family:inherit;font-size:13.5px;">
+    <button class="btn btn-soft" onclick="addCustom()">+ Custom Label</button>
+    <button class="btn btn-soft" onclick="copyJson()">Copy JSON</button>
+    <button class="btn btn-soft" onclick="resetDefaults()">Reset Defaults</button>
+    <span class="status-note" id="statusNote"></span>
+  </div>
+</div>
+
+<div class="sheet">
+  <div class="grid" id="labelGrid"></div>
+</div>
+
+<script>
+  const STORAGE_KEY = "gemini_code_1797778051407_v2";
+
+  const baseChecklist = [
+    { id: "1", label: "සිංහල", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "2", label: "ගණිතය", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "3", label: "English", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "4", label: "දෙමළ", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "5", label: "බුද්ධ ධර්මය", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "6", label: "කතෝලික / ක්‍රිස්තියානි ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "7", label: "හින්දු ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "8", label: "ඉස්ලාම් ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "9", label: "පරිසරය", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "10", label: "රචනා", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "11", label: "අත්අකුරු", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "12", label: "Handwriting", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "13", label: "චිත්‍ර", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "14", label: "සෞන්දර්යය", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "15", label: "ශිෂ්‍යත්ව පෙරහුරු", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "16", label: "ගෙදර වැඩ / අභ්‍යාස / සටහන් පොත්", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "17", label: "විද්‍යාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "18", label: "ඉතිහාසය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "19", label: "භූගෝල විද්‍යාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "20", label: "පුරවැසි අධ්‍යාපනය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "21", label: "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "22", label: "ප්‍රායෝගික හා තාක්ෂණික කුසලතා (PTS)", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "23", label: "සංගීතය / නැටුම් / නාට්‍ය හා රංග කලාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "24", label: "පරිගණක / ICT", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "25", label: "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යයනය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "26", label: "සිංහල සාහිත්‍යය / English Literature", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "27", label: "කෘෂිකර්මය හා ආහාර තාක්ෂණය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "28", label: "ගෘහ ආර්ථික විද්‍යාව", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "29", label: "සන්නිවේදනය හා මාධ්‍ය අධ්‍යයනය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false }
+  ];
+
+  let customItems = [];
+  let activeEntries = baseChecklist.filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
+
+  function getCatalog() {
+    return [...baseChecklist, ...customItems];
+  }
+
+  function populateDropdown() {
+    const cat = document.getElementById("selCat").value;
+    const sel = document.getElementById("selChecklist");
+    const list = cat === "ALL" ? getCatalog() : getCatalog().filter(x => x.category === cat);
+    sel.innerHTML = list.map(x => `<option value="${x.id}">${x.checked ? "✓" : "○"} [${x.category}] ${x.label}</option>`).join("");
+  }
+
+  function addSelected() {
+    const id = document.getElementById("selChecklist").value;
+    if (!id) return;
+    const existing = activeEntries.find(e => e.id === id);
+    if (existing) existing.qty = Math.min(4, existing.qty + 1);
+    else activeEntries.push({ id, qty: 1 });
+    saveAndRender();
+  }
+
+  function addCustom() {
+    const inp = document.getElementById("inpCustom");
+    const label = inp.value.trim();
+    if (!label) return;
+    const id = "custom_" + Date.now();
+    customItems.push({ id, label, category: "Custom", checked: true });
+    activeEntries.push({ id, qty: 1 });
+    inp.value = "";
+    populateDropdown();
+    saveAndRender();
+  }
+
+  function loadChecked() {
+    activeEntries = getCatalog().filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
+    saveAndRender();
+  }
+
+  function clearLabels() {
+    activeEntries = [];
+    saveAndRender();
+  }
+
+  function changeQty(id, delta) {
+    const entry = activeEntries.find(e => e.id === id);
+    if (!entry) return;
+    entry.qty += delta;
+    if (entry.qty <= 0) activeEntries = activeEntries.filter(e => e.id !== id);
+    else entry.qty = Math.min(4, entry.qty);
+    saveAndRender();
+  }
+
+  function removeEntry(id) {
+    activeEntries = activeEntries.filter(e => e.id !== id);
+    saveAndRender();
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function lineOrValue(val, dots) {
+    const clean = val.trim();
+    return clean ? `<span class="val">${escapeHtml(clean)}</span>` : dots;
+  }
+
+  function saveState() {
+    const payload = {
+      name: document.getElementById("inpName").value,
+      cls: document.getElementById("inpClass").value,
+      sec: document.getElementById("selSection").value,
+      school: document.getElementById("inpSchool").value,
+      customItems,
+      activeEntries
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (typeof data.name === "string") document.getElementById("inpName").value = data.name;
+      if (typeof data.cls === "string") document.getElementById("inpClass").value = data.cls;
+      if (typeof data.sec === "string") document.getElementById("selSection").value = data.sec;
+      if (typeof data.school === "string") document.getElementById("inpSchool").value = data.school;
+      if (Array.isArray(data.customItems)) customItems = data.customItems;
+      if (Array.isArray(data.activeEntries)) activeEntries = data.activeEntries;
+    } catch (_) {}
+  }
+
+  function resetDefaults() {
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("inpName").value = "තෙදස් ලෝසිලු බණ්ඩාර";
+    document.getElementById("inpClass").value = "4 ශ්‍රේණිය";
+    document.getElementById("selSection").value = "";
+    document.getElementById("inpSchool").value = "අම්/ විහාරමහාදේවී ප්‍රාථමික විද්‍යාලය";
+    customItems = [];
+    activeEntries = baseChecklist.filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
+    populateDropdown();
+    saveAndRender();
+  }
+
+  function copyJson() {
+    const catalog = getCatalog();
+    const out = activeEntries.map(e => {
+      const item = catalog.find(c => c.id === e.id);
+      return item ? { label: item.label, qty: e.qty } : null;
+    }).filter(Boolean);
+    navigator.clipboard?.writeText(JSON.stringify(out, null, 2));
+    document.getElementById("statusNote").textContent = "JSON copied";
+  }
+
+  function saveAndRender() {
+    saveState();
+    renderLabels();
+  }
+
+  function renderLabels() {
+    const name = document.getElementById("inpName").value;
+    const clsBase = document.getElementById("inpClass").value || "4 ශ්‍රේණිය";
+    const sec = document.getElementById("selSection").value;
+    const clsDisplay = sec ? `${clsBase} ${sec}` : clsBase;
+    const school = document.getElementById("inpSchool").value;
+    const grid = document.getElementById("labelGrid");
+    const catalog = getCatalog();
+
+    const expanded = [];
+    activeEntries.forEach(entry => {
+      const item = catalog.find(c => c.id === entry.id);
+      if (!item) return;
+      for (let i = 0; i < entry.qty; i++) {
+        expanded.push({ item, qty: entry.qty, isFirst: i === 0 });
+      }
+    });
+
+    document.getElementById("statusNote").textContent = `මුළු Labels: ${expanded.length}`;
+
+    if (!expanded.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:26px;border:1.5px dashed #cbd5e1;border-radius:8px;font-size:16px;">Checklist Dropdown එකෙන් විෂයයක් තෝරා "+ එක් කරන්න" ඔබන්න.</div>`;
+      return;
+    }
+
+    grid.innerHTML = expanded.map(({ item, qty, isFirst }) => {
+      const isEn = item.label === "English";
+      const meta = isEn
+        ? `Name: ${lineOrValue(name, "....................................")}<br>Class: ${lineOrValue(clsDisplay, "Grade 4")} &nbsp;|&nbsp; School: ${lineOrValue(school, "........................")}`
+        : `නම: ${lineOrValue(name, "....................................")}<br>පන්තිය: ${lineOrValue(clsDisplay, "4 ශ්‍රේණිය")} &nbsp;|&nbsp; පාසල: ${lineOrValue(school, "........................")}`;
+
+      const controls = isFirst
+        ? `<div class="controls-top">
+             <button class="qty-btn" title="පිටපත් අඩු කරන්න" onclick="changeQty('${item.id}', -1)">-</button>
+             <span style="font-size:12px;font-weight:700;padding:0 2px;">x${qty}</span>
+             <button class="qty-btn" title="පිටපත් වැඩි කරන්න" onclick="changeQty('${item.id}', 1)">+</button>
+             <button class="btn-remove" title="ඉවත් කරන්න" onclick="removeEntry('${item.id}')">×</button>
+           </div>`
+        : "";
+
+      return `
+        <div class="label">
+          ${controls}
+          <div class="title">${escapeHtml(clsDisplay)} — ${escapeHtml(item.label)}</div>
+          <div class="meta">${meta}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  loadState();
+  populateDropdown();
+  renderLabels();
+</script>
+</body>
+</html>
