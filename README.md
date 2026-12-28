@@ -1,4 +1,4 @@
-# Book Labels (Grade 4–10)
+# Book Labels (Grade 1–10)
 
 A simple, mobile-responsive web app for creating and printing clean **A4 (2-column)** school book labels for Sri Lankan Grade 4–10 students, with Sinhala/English subject switching and an optional PHP usage log dashboard.
 
