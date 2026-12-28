@@ -3,11 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grade 4-10 Book Labels - Enhanced (gemini-code-1797778051407)</title>
+<title>Book Labels - V1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
   @page {
     size: A4 portrait;
     margin: 9mm;
+    @top-left { content: ""; }
+    @top-center { content: ""; }
+    @top-right { content: ""; }
+    @bottom-left { content: ""; }
+    @bottom-center { content: ""; }
+    @bottom-right { content: ""; }
+  }
+  * {
+    box-sizing: border-box;
   }
   body {
     font-family: "Noto Sans Sinhala", "Iskoola Pota", Arial, sans-serif;
@@ -15,6 +28,7 @@
     padding: 12px;
     background: #f1f5f9;
     color: #0f172a;
+    overflow-x: hidden;
   }
   .toolbar {
     max-width: 1020px;
@@ -64,6 +78,153 @@
     font-family: inherit;
     background: #fff;
   }
+  .multi-dropdown {
+    position: relative;
+  }
+  .multi-trigger {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 30px 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: #0f172a;
+    text-align: left;
+    cursor: pointer;
+    height: 38px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    position: relative;
+  }
+  .multi-trigger::after {
+    content: "▾";
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #475569;
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .multi-trigger.open {
+    border-color: #0f766e;
+    box-shadow: 0 0 0 2px rgba(15,118,110,0.15);
+  }
+  .multi-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 280px;
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15,23,42,0.15);
+    z-index: 100;
+    overflow: hidden;
+  }
+  .multi-panel.open {
+    display: block;
+  }
+  .multi-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .multi-action-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .multi-action-btn:hover {
+    background: #e2e8f0;
+  }
+  .multi-count {
+    margin-left: auto;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .multi-search {
+    padding: 6px 8px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .field-group .multi-search input[type="search"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    height: 34px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .multi-empty {
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+  }
+  .multi-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .field-group .multi-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #0f172a;
+    cursor: pointer;
+    user-select: none;
+  }
+  .field-group .multi-option:hover {
+    background: #f1f5f9;
+  }
+  .field-group .multi-option.selected {
+    background: #f0fdfa;
+  }
+  .field-group .multi-option input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #0f766e;
+    cursor: pointer;
+  }
+  .multi-option .opt-cat {
+    font-size: 11px;
+    color: #64748b;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .multi-option .opt-tick {
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 12px;
+    width: 12px;
+    flex-shrink: 0;
+    text-align: center;
+  }
   .btn {
     padding: 0 13px;
     border: none;
@@ -84,8 +245,79 @@
   .btn-print:hover { background: #1e40af; }
   .btn-soft { background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; }
   .btn-soft:hover { background: #e2e8f0; }
+  .lang-switch {
+    display: inline-flex;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    overflow: hidden;
+    height: 36px;
+    background: #f8fafc;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: #334155;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang-btn + .lang-btn {
+    border-left: 1px solid #cbd5e1;
+  }
+  .lang-btn:hover {
+    background: #e2e8f0;
+  }
+  .lang-btn.active {
+    background: #0f766e;
+    color: #fff;
+  }
 
+  .row-style {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+    font-size: 13px;
+    color: #334155;
+  }
+  .style-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .style-group-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid #cbd5e1;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .color-swatch:hover {
+    transform: scale(1.1);
+  }
+  .color-swatch.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #0f172a;
+  }
   .sheet {
+    --label-accent: #0f172a;
+    --label-title-size: 22px;
+    --label-meta-size: 16px;
+    --label-pad: 12px 15px;
+    --label-gap: 7.5mm;
     max-width: 1020px;
     margin: 0 auto;
     background: #fff;
@@ -93,23 +325,37 @@
     border-radius: 10px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.06);
   }
+  .sheet.size-compact {
+    --label-title-size: 18px;
+    --label-meta-size: 13.5px;
+    --label-pad: 8px 12px;
+    --label-gap: 5mm;
+  }
+  .sheet.size-large {
+    --label-title-size: 25px;
+    --label-meta-size: 18px;
+    --label-pad: 16px 18px;
+    --label-gap: 9mm;
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 7.5mm;
+    gap: var(--label-gap);
   }
   .label {
     position: relative;
-    border: 2px solid #0f172a;
+    border: 2px solid var(--label-accent);
     outline: 1px dashed #94a3b8;
     outline-offset: 2px;
     border-radius: 8px;
-    padding: 12px 15px;
-    line-height: 1.6;
+    padding: var(--label-pad);
+    line-height: 1.55;
     box-sizing: border-box;
     break-inside: avoid;
     page-break-inside: avoid;
     background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .controls-top {
     position: absolute;
@@ -133,16 +379,18 @@
   .btn-remove { background: #fee2e2; color: #991b1b; }
   .title {
     font-weight: 700;
-    font-size: 22px;
-    border-bottom: 1.5px dashed #475569;
+    font-size: var(--label-title-size);
+    border-bottom: 1.5px dashed var(--label-accent);
     padding-bottom: 6px;
     padding-right: 82px;
     margin-bottom: 8px;
-    color: #0f172a;
+    color: var(--label-accent);
+    overflow-wrap: anywhere;
   }
   .meta {
-    font-size: 16px;
+    font-size: var(--label-meta-size);
     color: #1e293b;
+    overflow-wrap: anywhere;
   }
   .meta span.val {
     font-weight: 700;
@@ -153,10 +401,316 @@
     font-size: 12.5px;
     color: #475569;
   }
+  @media screen and (max-width: 900px) {
+    .toolbar {
+      grid-template-columns: 1fr 1fr;
+    }
+    .row-span {
+      grid-template-columns: 1fr 1fr;
+    }
+    .row-span > .field-group:nth-child(2) {
+      grid-column: 1 / -1;
+    }
+    .row-span > .btn {
+      width: 100%;
+    }
+  }
+  @media screen and (max-width: 640px) {
+    body {
+      padding: 8px;
+    }
+    .toolbar {
+      padding: 12px;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+    }
+    .toolbar > .field-group:nth-child(1),
+    .toolbar > .field-group:nth-child(4) {
+      grid-column: 1 / -1;
+    }
+    .row-span {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-span > .field-group {
+      grid-column: 1 / -1;
+    }
+    .row-span > .btn {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .row-extra {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .row-extra #inpCustom {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0 !important;
+      height: 42px;
+      font-size: 16px;
+    }
+    .row-extra .btn,
+    .row-extra .lang-switch {
+      width: 100%;
+      height: 40px;
+    }
+    .row-extra .lang-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .row-extra .status-note {
+      grid-column: 1 / -1;
+      margin-left: 0;
+      text-align: center;
+    }
+    .field-group input,
+    .field-group select,
+    .multi-trigger {
+      font-size: 16px;
+      height: 42px;
+    }
+    .field-group .multi-search input[type="search"] {
+      font-size: 16px;
+      height: 38px;
+    }
+    .row-style {
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+    }
+    .multi-panel {
+      min-width: 0;
+      width: 100%;
+    }
+    .multi-actions {
+      flex-wrap: wrap;
+    }
+    .field-group .multi-option {
+      padding: 10px;
+      font-size: 14px;
+    }
+    .multi-option .opt-cat {
+      display: none;
+    }
+    .sheet {
+      padding: 12px;
+    }
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .label {
+      padding: 12px;
+    }
+    .title {
+      font-size: 19px;
+      padding-right: 112px;
+    }
+    .meta {
+      font-size: 15px;
+    }
+    .qty-btn, .btn-remove {
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+    }
+  }
+  .app-footer {
+    max-width: 1020px;
+    margin: 14px auto 4px;
+    text-align: center;
+    font-size: 13px;
+    color: #475569;
+    padding: 8px 12px;
+    line-height: 1.6;
+  }
+  .app-footer a {
+    color: #0f766e;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .app-footer a:hover {
+    text-decoration: underline;
+  }
+  .help-menu {
+    position: relative;
+  }
+  .btn-help {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+  .btn-help:hover {
+    background: #dbeafe;
+  }
+  .help-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 220px;
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(15,23,42,0.15);
+    z-index: 120;
+    overflow: hidden;
+    padding: 4px 0;
+  }
+  .help-panel.open {
+    display: block;
+  }
+  .help-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .help-item:hover {
+    background: #f1f5f9;
+  }
+  .guide-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .guide-backdrop.open {
+    display: flex;
+  }
+  .guide-modal {
+    width: 100%;
+    max-width: 700px;
+    max-height: 86vh;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .guide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    background: #0f172a;
+    color: #fff;
+  }
+  .guide-header h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .guide-close {
+    border: none;
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .guide-close:hover {
+    background: rgba(255,255,255,0.24);
+  }
+  .guide-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #1e293b;
+  }
+  .guide-body section {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .guide-body section:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .guide-body h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #0f766e;
+  }
+  .guide-body ul,
+  .guide-body ol {
+    margin: 4px 0 0;
+    padding-left: 20px;
+  }
+  .guide-body li {
+    margin-bottom: 4px;
+  }
+  .guide-tip {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #115e59;
+  }
+  .guide-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 18px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  @media screen and (max-width: 640px) {
+    .row-extra .help-menu {
+      grid-column: 1 / -1;
+    }
+    .row-extra .help-menu .btn {
+      width: 100%;
+    }
+    .help-panel {
+      left: 0;
+      right: 0;
+    }
+    .guide-header {
+      padding: 12px 14px;
+    }
+    .guide-body {
+      padding: 14px;
+      font-size: 13.5px;
+    }
+  }
   @media print {
     body { background: #fff; padding: 0; }
-    .toolbar, .controls-top { display: none; }
+    .toolbar, .controls-top, .app-footer, .help-menu, .guide-backdrop, .swal2-container { display: none !important; }
     .sheet { box-shadow: none; padding: 0; max-width: none; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: var(--label-gap); }
+    .label { padding: var(--label-pad); }
+    .title { font-size: var(--label-title-size); padding-right: 0; }
+    .meta { font-size: var(--label-meta-size); }
   }
 </style>
 </head>
@@ -165,11 +719,11 @@
 <div class="toolbar">
   <div class="field-group">
     <label for="inpName">ශිෂ්‍යයාගේ නම</label>
-    <input id="inpName" type="text" value="තෙදස් ලෝසිලු බණ්ඩාර" oninput="saveAndRender()">
+    <input id="inpName" type="text" value="" placeholder="උදා: කමල් පෙරේරා" oninput="saveAndRender()">
   </div>
   <div class="field-group">
     <label for="inpClass">ශ්‍රේණිය</label>
-    <input id="inpClass" type="text" value="4 ශ්‍රේණිය" oninput="saveAndRender()">
+    <input id="inpClass" type="text" value="4 ශ්‍රේණිය" placeholder="උදා: 4 ශ්‍රේණිය" oninput="saveAndRender()">
   </div>
   <div class="field-group">
     <label for="selSection">පන්ති අකුර</label>
@@ -179,11 +733,20 @@
       <option value="B">B</option>
       <option value="C">C</option>
       <option value="D">D</option>
+      <option value="E">E</option>
+      <option value="F">F</option>
+      <option value="G">G</option>
+      <option value="H">H</option>
+      <option value="I">I</option>
+      <option value="J">J</option>
+      <option value="K">K</option>
+      <option value="L">L</option>
+      <option value="M">M</option>
     </select>
   </div>
   <div class="field-group">
     <label for="inpSchool">පාසල</label>
-    <input id="inpSchool" type="text" value="අම්/ විහාරමහාදේවී ප්‍රාථමික විද්‍යාලය" oninput="saveAndRender()">
+    <input id="inpSchool" type="text" value="" placeholder="උදා: විහාරමහාදේවී ප්‍රාථමික විද්‍යාලය" oninput="saveAndRender()">
   </div>
 
   <div class="row-span">
@@ -198,106 +761,501 @@
       </select>
     </div>
     <div class="field-group">
-      <label for="selChecklist">Checklist Dropdown</label>
-      <select id="selChecklist"></select>
+      <label for="multiDropdownBtn">Checklist Dropdown (විෂයයන්)</label>
+      <div class="multi-dropdown" id="multiDropdown">
+        <button type="button" class="multi-trigger" id="multiDropdownBtn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDropdown(event)">විෂයයන් තෝරන්න...</button>
+        <div class="multi-panel" id="multiDropdownPanel">
+          <div class="multi-actions">
+            <button type="button" class="multi-action-btn" onclick="selectAllVisible()">සියල්ල තෝරන්න</button>
+            <button type="button" class="multi-action-btn" onclick="clearDropdownSelection()">තේරීම් ඉවත් කරන්න</button>
+            <span class="multi-count" id="multiCount">0 selected</span>
+          </div>
+          <div class="multi-search">
+            <input type="search" id="inpSubjectSearch" placeholder="විෂය සොයන්න... / Search subject..." autocomplete="off" oninput="populateDropdown()">
+          </div>
+          <div class="multi-list" id="multiDropdownList" role="listbox" aria-multiselectable="true"></div>
+        </div>
+      </div>
     </div>
     <button class="btn btn-add" onclick="addSelected()">+ එක් කරන්න</button>
     <button class="btn btn-checked" onclick="loadChecked()">Tick කළ ඒවා</button>
     <button class="btn btn-clear" onclick="clearLabels()">හිස් කරන්න</button>
-    <button class="btn btn-print" onclick="window.print()">Print / PDF</button>
+    <button class="btn btn-print" onclick="printLabels()">Print / PDF</button>
   </div>
 
   <div class="row-extra">
     <input id="inpCustom" type="text" placeholder="අමතර විෂය / පොත (උදා: පරිවර්තන පොත)" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid #94a3b8;border-radius:6px;font-family:inherit;font-size:13.5px;">
     <button class="btn btn-soft" onclick="addCustom()">+ Custom Label</button>
+    <div class="lang-switch" role="group" aria-label="Subject language">
+      <button type="button" class="lang-btn active" id="btnLangSi" aria-pressed="true" onclick="setSubjectLang('si')">සිංහල</button>
+      <button type="button" class="lang-btn" id="btnLangEn" aria-pressed="false" onclick="setSubjectLang('en')">English</button>
+    </div>
     <button class="btn btn-soft" onclick="copyJson()">Copy JSON</button>
     <button class="btn btn-soft" onclick="resetDefaults()">Reset Defaults</button>
+    <div class="help-menu" id="helpMenu">
+      <button type="button" class="btn btn-help" id="btnHelpMenu" aria-haspopup="menu" aria-expanded="false" onclick="toggleHelpMenu(event)">? උදව් ▾</button>
+      <div class="help-panel" id="helpPanel" role="menu">
+        <button type="button" class="help-item" role="menuitem" onclick="openUserGuide()">📘 භාවිත උපදෙස් (User Guide)</button>
+        <button type="button" class="help-item" role="menuitem" onclick="openUserGuide('guidePrintSection')">🖨️ Print / PDF උපදෙස්</button>
+        <a class="help-item" role="menuitem" href="tel:0729423232" onclick="closeHelpMenu()">📞 උපකාර: 0729423232</a>
+      </div>
+    </div>
     <span class="status-note" id="statusNote"></span>
+  </div>
+
+  <div class="row-style">
+    <div class="style-group">
+      <span class="style-group-label">ප්‍රමාණය (Size):</span>
+      <div class="lang-switch" role="group" aria-label="Label size">
+        <button type="button" class="lang-btn" id="btnSizeCompact" aria-pressed="false" onclick="setLabelSize('compact')">කුඩා</button>
+        <button type="button" class="lang-btn active" id="btnSizeNormal" aria-pressed="true" onclick="setLabelSize('normal')">සාමාන්‍ය</button>
+        <button type="button" class="lang-btn" id="btnSizeLarge" aria-pressed="false" onclick="setLabelSize('large')">විශාල</button>
+      </div>
+    </div>
+    <div class="style-group">
+      <span class="style-group-label">රාමු වර්ණය (Color):</span>
+      <button type="button" class="color-swatch active" data-color="#0f172a" style="background:#0f172a;" title="Dark Slate" aria-label="Dark Slate" onclick="setLabelColor('#0f172a')"></button>
+      <button type="button" class="color-swatch" data-color="#0f766e" style="background:#0f766e;" title="Teal" aria-label="Teal" onclick="setLabelColor('#0f766e')"></button>
+      <button type="button" class="color-swatch" data-color="#1d4ed8" style="background:#1d4ed8;" title="Blue" aria-label="Blue" onclick="setLabelColor('#1d4ed8')"></button>
+      <button type="button" class="color-swatch" data-color="#be123c" style="background:#be123c;" title="Rose" aria-label="Rose" onclick="setLabelColor('#be123c')"></button>
+      <button type="button" class="color-swatch" data-color="#6d28d9" style="background:#6d28d9;" title="Purple" aria-label="Purple" onclick="setLabelColor('#6d28d9')"></button>
+    </div>
   </div>
 </div>
 
-<div class="sheet">
+<div class="sheet" id="labelSheet">
   <div class="grid" id="labelGrid"></div>
+</div>
+
+<footer class="app-footer">
+  Programmed by <strong>S M K G A Senarath Bandara</strong> &nbsp;|&nbsp; Contact: <a href="tel:0729423232">0729423232</a><br>
+  <span style="font-size:12px;color:#64748b;">This app is free to use — not for commercial use.</span>
+</footer>
+
+<div class="guide-backdrop" id="guideBackdrop" onclick="handleGuideBackdropClick(event)">
+  <div class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-header">
+      <h2 id="guideTitle">භාවිත උපදෙස් (User Guide)</h2>
+      <button type="button" class="guide-close" aria-label="වසන්න" onclick="closeUserGuide()">×</button>
+    </div>
+    <div class="guide-body" id="guideBody">
+      <section>
+        <h3>1. ශිෂ්‍ය තොරතුරු ඇතුළත් කිරීම</h3>
+        <ol>
+          <li><strong>ශිෂ්‍යයාගේ නම</strong>, <strong>ශ්‍රේණිය</strong>, <strong>පන්ති අකුර</strong> (<code>A</code>–<code>M</code> හෝ <code>—</code>) සහ <strong>පාසල</strong> පුරවන්න.</li>
+          <li>ලේබලය මත මාතෘකාව ලෙස <strong>විෂය නාමය</strong> ද, පහළින් පේළි 3කට නම, පන්තිය සහ පාසල ද පිරිසිදුව දිස්වේ.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>2. විෂයයන් තෝරා ගැනීම (Multi-Select Dropdown)</h3>
+        <ol>
+          <li><strong>කාණ්ඩය</strong> මගින් අවශ්‍ය විෂය කාණ්ඩය පෙරා ගන්න (ජපන්, චීන, ප්‍රංශ ඇතුළුව විෂයයන් 39ක් ඇත).</li>
+          <li><strong>Checklist Dropdown (විෂයයන්)</strong> ක්ලික් කර විෂයයන් <strong>එකක් හෝ කිහිපයක්</strong> tick කරන්න.</li>
+          <li><strong>සියල්ල තෝරන්න</strong> / <strong>තේරීම් ඉවත් කරන්න</strong> මගින් පහසුවෙන් තේරීම් පාලනය කළ හැක.</li>
+          <li><strong>+ එක් කරන්න</strong> ඔබා තෝරාගත් සියලු විෂයයන් එකවර එක් කරන්න (එකම විෂයයක් නැවත එක් කළහොත් පිටපත් ගණන <code>x4</code> දක්වා වැඩි වේ).</li>
+        </ol>
+      </section>
+      <section>
+        <h3>3. විෂය භාෂාව මාරු කිරීම (සිංහල | English)</h3>
+        <p style="margin:0;"><strong>සිංහල | English</strong> බොත්තම ඔබා dropdown එකේ සහ ලේබල්වල විෂය නාම සිංහල හා ඉංග්‍රීසි අතර ක්ෂණිකව මාරු කළ හැක.</p>
+      </section>
+      <section>
+        <h3>4. ලේබල් සංස්කරණය සහ අමතර පහසුකම්</h3>
+        <ul>
+          <li>සෑම විෂයයකම පළමු ලේබලයේ ඇති <strong><code>-</code> / <code>+</code></strong> මගින් පිටපත් ගණන වෙනස් කරන්න (<code>x1</code>–<code>x4</code>), <strong><code>×</code></strong> මගින් ඉවත් කරන්න.</li>
+          <li><strong>+ Custom Label</strong> මගින් ලැයිස්තුවේ නැති අමතර පොත්/විෂයයන් එක් කරන්න.</li>
+          <li><strong>Tick කළ ඒවා</strong> — මූලික විෂයයන් නැවත ලබාගන්න.</li>
+          <li><strong>හිස් කරන්න</strong> — පිටුවේ ඇති සියලු ලේබල් ඉවත් කරන්න.</li>
+          <li><strong>Copy JSON</strong> — වත්මන් විෂය ලැයිස්තුව JSON ලෙස copy කරන්න.</li>
+          <li><strong>Reset Defaults</strong> — browser එකේ සුරැකුණු දත්ත මකා මුල් තත්ත්වයට පත් කරන්න.</li>
+        </ul>
+        <div class="guide-tip">ඔබ ඇතුළත් කළ තොරතුරු සහ ලේබල් ලැයිස්තුව ඔබගේ browser එකේ ස්වයංක්‍රීයව සුරැකේ.</div>
+      </section>
+      <section id="guidePrintSection">
+        <h3>5. Print / PDF ලබා ගන්නා ආකාරය</h3>
+        <ol>
+          <li><strong>Print / PDF</strong> බොත්තම ඔබන්න (හෝ <code>Ctrl + P</code>).</li>
+          <li><strong>Paper size:</strong> <code>A4</code> | <strong>Layout:</strong> <code>Portrait</code> | <strong>Scale:</strong> <code>100%</code> තෝරන්න.</li>
+          <li>මුද්‍රණයේදී toolbar එක, edit බොත්තම් සහ footer එක සැඟවී පිටුවකට <strong>තීරු 2 බැගින්</strong> මුද්‍රණය වේ (ජංගම දුරකථනයෙන් print කළත් එලෙසම සකස් වේ).</li>
+          <li>ඉහළ/පහළ දිනය, URL හෝ මාතෘකාව පෙනේ නම් Print Dialog එකේ <strong>More settings → Headers and footers</strong> tick එක ඉවත් කරන්න.</li>
+        </ol>
+      </section>
+      <section>
+        <h3>6. උපකාර සහ සම්බන්ධතා</h3>
+        <p style="margin:0;">Programmed by <strong>S M K G A Senarath Bandara</strong> &nbsp;|&nbsp; Contact: <a href="tel:0729423232" style="color:#0f766e;font-weight:700;">0729423232</a></p>
+      </section>
+    </div>
+    <div class="guide-footer">
+      <button type="button" class="btn btn-add" onclick="closeUserGuide()">වසන්න</button>
+    </div>
+  </div>
 </div>
 
 <script>
   const STORAGE_KEY = "gemini_code_1797778051407_v2";
 
   const baseChecklist = [
-    { id: "1", label: "සිංහල", category: "මූලික විෂයන් (4–10)", checked: true },
-    { id: "2", label: "ගණිතය", category: "මූලික විෂයන් (4–10)", checked: true },
-    { id: "3", label: "English", category: "මූලික විෂයන් (4–10)", checked: true },
-    { id: "4", label: "දෙමළ", category: "මූලික විෂයන් (4–10)", checked: true },
-    { id: "5", label: "බුද්ධ ධර්මය", category: "මූලික විෂයන් (4–10)", checked: true },
-    { id: "6", label: "කතෝලික / ක්‍රිස්තියානි ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
-    { id: "7", label: "හින්දු ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
-    { id: "8", label: "ඉස්ලාම් ධර්මය", category: "මූලික විෂයන් (4–10)", checked: false },
-    { id: "9", label: "පරිසරය", category: "ප්‍රාථමික (4–5)", checked: true },
-    { id: "10", label: "රචනා", category: "ප්‍රාථමික (4–5)", checked: true },
-    { id: "11", label: "අත්අකුරු", category: "ප්‍රාථමික (4–5)", checked: false },
-    { id: "12", label: "Handwriting", category: "ප්‍රාථමික (4–5)", checked: false },
-    { id: "13", label: "චිත්‍ර", category: "ප්‍රාථමික (4–5)", checked: true },
-    { id: "14", label: "සෞන්දර්යය", category: "ප්‍රාථමික (4–5)", checked: false },
-    { id: "15", label: "ශිෂ්‍යත්ව පෙරහුරු", category: "ප්‍රාථමික (4–5)", checked: false },
-    { id: "16", label: "ගෙදර වැඩ / අභ්‍යාස / සටහන් පොත්", category: "ප්‍රාථමික (4–5)", checked: false },
-    { id: "17", label: "විද්‍යාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "18", label: "ඉතිහාසය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "19", label: "භූගෝල විද්‍යාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "20", label: "පුරවැසි අධ්‍යාපනය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "21", label: "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "22", label: "ප්‍රායෝගික හා තාක්ෂණික කුසලතා (PTS)", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "23", label: "සංගීතය / නැටුම් / නාට්‍ය හා රංග කලාව", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
-    { id: "24", label: "පරිගණක / ICT", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
-    { id: "25", label: "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යයනය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
-    { id: "26", label: "සිංහල සාහිත්‍යය / English Literature", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
-    { id: "27", label: "කෘෂිකර්මය හා ආහාර තාක්ෂණය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
-    { id: "28", label: "ගෘහ ආර්ථික විද්‍යාව", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
-    { id: "29", label: "සන්නිවේදනය හා මාධ්‍ය අධ්‍යයනය", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false }
+    { id: "1", label: "සිංහල", labelEn: "Sinhala", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "2", label: "ගණිතය", labelEn: "Mathematics", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "3", label: "English", labelEn: "English", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "4", label: "දෙමළ", labelEn: "Tamil", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "5", label: "බුද්ධ ධර්මය", labelEn: "Buddhism", category: "මූලික විෂයන් (4–10)", checked: true },
+    { id: "6", label: "කතෝලික ධර්මය", labelEn: "Catholicism", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "6b", label: "ක්‍රිස්තියානි ධර්මය", labelEn: "Christianity", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "7", label: "හින්දු ධර්මය", labelEn: "Hinduism", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "8", label: "ඉස්ලාම් ධර්මය", labelEn: "Islam", category: "මූලික විෂයන් (4–10)", checked: false },
+    { id: "9", label: "පරිසරය", labelEn: "Environment", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "10", label: "රචනා", labelEn: "Essay", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "11", label: "අත්අකුරු", labelEn: "Sinhala Handwriting", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "12", label: "Handwriting", labelEn: "Handwriting", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "13", label: "චිත්‍ර", labelEn: "Art", category: "ප්‍රාථමික (4–5)", checked: true },
+    { id: "14", label: "සෞන්දර්යය", labelEn: "Aesthetics", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "15", label: "ශිෂ්‍යත්ව පෙරහුරු", labelEn: "Scholarship Practice", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "16", label: "ගෙදර වැඩ පොත", labelEn: "Homework Book", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "16b", label: "අභ්‍යාස පොත", labelEn: "Exercise Book", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "16c", label: "සටහන් පොත", labelEn: "Notes Book", category: "ප්‍රාථමික (4–5)", checked: false },
+    { id: "17", label: "විද්‍යාව", labelEn: "Science", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "18", label: "ඉතිහාසය", labelEn: "History", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "19", label: "භූගෝල විද්‍යාව", labelEn: "Geography", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "20", label: "පුරවැසි අධ්‍යාපනය", labelEn: "Civic Education", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "21", label: "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය", labelEn: "Health & Physical Education", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "22", label: "ප්‍රායෝගික හා තාක්ෂණික කුසලතා (PTS)", labelEn: "Practical & Technical Skills (PTS)", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "23", label: "සංගීතය", labelEn: "Music", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "23b", label: "නැටුම්", labelEn: "Dancing", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "23c", label: "නාට්‍ය හා රංග කලාව", labelEn: "Drama & Theatre", category: "කනිෂ්ඨ ද්විතීයික (6–9)", checked: false },
+    { id: "24", label: "පරිගණක", labelEn: "Computing", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "24b", label: "ICT", labelEn: "ICT", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "25", label: "ව්‍යාපාර හා ගිණුම්කරණ අධ්‍යයනය", labelEn: "Business & Accounting Studies", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "26", label: "සිංහල සාහිත්‍යය", labelEn: "Sinhala Literature", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "26b", label: "English Literature", labelEn: "English Literature", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "27", label: "කෘෂිකර්මය හා ආහාර තාක්ෂණය", labelEn: "Agriculture & Food Technology", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "28", label: "ගෘහ ආර්ථික විද්‍යාව", labelEn: "Home Economics", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "29", label: "සන්නිවේදනය හා මාධ්‍ය අධ්‍යයනය", labelEn: "Communication & Media Studies", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "30", label: "ජපන් භාෂාව", labelEn: "Japanese", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "31", label: "චීන භාෂාව", labelEn: "Chinese", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false },
+    { id: "32", label: "ප්‍රංශ භාෂාව", labelEn: "French", category: "10 ශ්‍රේණිය (සා/පෙළ)", checked: false }
   ];
 
   let customItems = [];
   let activeEntries = baseChecklist.filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
+  let selectedIds = new Set();
+  let subjectLang = "si";
+
+  function getSubjectLabel(item) {
+    if (!item) return "";
+    return subjectLang === "en" ? (item.labelEn || item.label) : item.label;
+  }
+
+  function updateLangButtons() {
+    const btnSi = document.getElementById("btnLangSi");
+    const btnEn = document.getElementById("btnLangEn");
+    if (btnSi) {
+      btnSi.classList.toggle("active", subjectLang === "si");
+      btnSi.setAttribute("aria-pressed", String(subjectLang === "si"));
+    }
+    if (btnEn) {
+      btnEn.classList.toggle("active", subjectLang === "en");
+      btnEn.setAttribute("aria-pressed", String(subjectLang === "en"));
+    }
+  }
+
+  function setSubjectLang(lang) {
+    subjectLang = lang === "en" ? "en" : "si";
+    updateLangButtons();
+    populateDropdown();
+    saveAndRender();
+  }
 
   function getCatalog() {
     return [...baseChecklist, ...customItems];
   }
 
-  function populateDropdown() {
+  function getVisibleList() {
     const cat = document.getElementById("selCat").value;
-    const sel = document.getElementById("selChecklist");
-    const list = cat === "ALL" ? getCatalog() : getCatalog().filter(x => x.category === cat);
-    sel.innerHTML = list.map(x => `<option value="${x.id}">${x.checked ? "✓" : "○"} [${x.category}] ${x.label}</option>`).join("");
+    const query = (document.getElementById("inpSubjectSearch")?.value || "").trim().toLowerCase();
+    return getCatalog().filter(x => {
+      if (cat !== "ALL" && x.category !== cat) return false;
+      if (!query) return true;
+      const si = (x.label || "").toLowerCase();
+      const en = (x.labelEn || "").toLowerCase();
+      return si.includes(query) || en.includes(query);
+    });
+  }
+
+  let labelSize = "normal";
+  let labelColor = "#0f172a";
+  const ALLOWED_COLORS = ["#0f172a", "#0f766e", "#1d4ed8", "#be123c", "#6d28d9"];
+
+  function applyLabelStyle() {
+    const sheet = document.getElementById("labelSheet");
+    if (sheet) {
+      sheet.classList.toggle("size-compact", labelSize === "compact");
+      sheet.classList.toggle("size-large", labelSize === "large");
+      sheet.style.setProperty("--label-accent", labelColor);
+    }
+    ["compact", "normal", "large"].forEach(sz => {
+      const btn = document.getElementById("btnSize" + sz[0].toUpperCase() + sz.slice(1));
+      if (btn) {
+        btn.classList.toggle("active", labelSize === sz);
+        btn.setAttribute("aria-pressed", String(labelSize === sz));
+      }
+    });
+    document.querySelectorAll(".color-swatch").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.color === labelColor);
+    });
+  }
+
+  function setLabelSize(size) {
+    labelSize = (size === "compact" || size === "large") ? size : "normal";
+    applyLabelStyle();
+    saveState();
+  }
+
+  function setLabelColor(color) {
+    labelColor = ALLOWED_COLORS.includes(color) ? color : "#0f172a";
+    applyLabelStyle();
+    saveState();
+  }
+
+  function updateDropdownTrigger() {
+    const btn = document.getElementById("multiDropdownBtn");
+    const countEl = document.getElementById("multiCount");
+    const count = selectedIds.size;
+    countEl.textContent = `${count} selected`;
+    if (count === 0) {
+      btn.textContent = "විෂයයන් තෝරන්න...";
+    } else if (count === 1) {
+      const onlyId = Array.from(selectedIds)[0];
+      const item = getCatalog().find(x => x.id === onlyId);
+      btn.textContent = item ? getSubjectLabel(item) : "විෂයයන් 1 ක් තෝරා ඇත";
+    } else {
+      btn.textContent = `විෂයයන් ${count} ක් තෝරා ඇත`;
+    }
+  }
+
+  function populateDropdown() {
+    const listEl = document.getElementById("multiDropdownList");
+    const list = getVisibleList();
+    if (!list.length) {
+      listEl.innerHTML = `<div class="multi-empty">විෂයයක් හමු නොවීය / No matching subjects</div>`;
+      updateDropdownTrigger();
+      return;
+    }
+    listEl.innerHTML = list.map(x => {
+      const isSelected = selectedIds.has(x.id);
+      return `<label class="multi-option${isSelected ? " selected" : ""}">
+        <input type="checkbox" value="${escapeHtml(x.id)}"${isSelected ? " checked" : ""} onchange="toggleSubjectSelection(this.value, this.checked)">
+        <span class="opt-tick" title="${x.checked ? "Default" : ""}">${x.checked ? "✓" : ""}</span>
+        <span>${escapeHtml(getSubjectLabel(x))}</span>
+        <span class="opt-cat">${escapeHtml(x.category)}</span>
+      </label>`;
+    }).join("");
+    updateDropdownTrigger();
+  }
+
+  function toggleDropdown(event) {
+    event?.stopPropagation();
+    closeHelpMenu();
+    const panel = document.getElementById("multiDropdownPanel");
+    const btn = document.getElementById("multiDropdownBtn");
+    const isOpen = panel.classList.toggle("open");
+    btn.classList.toggle("open", isOpen);
+    btn.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      setTimeout(() => document.getElementById("inpSubjectSearch")?.focus(), 0);
+    }
+  }
+
+  function closeDropdown() {
+    const panel = document.getElementById("multiDropdownPanel");
+    const btn = document.getElementById("multiDropdownBtn");
+    if (!panel) return;
+    panel.classList.remove("open");
+    btn.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleSubjectSelection(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    const input = document.querySelector(`#multiDropdownList input[value="${CSS.escape(id)}"]`);
+    input?.closest(".multi-option")?.classList.toggle("selected", checked);
+    updateDropdownTrigger();
+  }
+
+  function selectAllVisible() {
+    getVisibleList().forEach(x => selectedIds.add(x.id));
+    populateDropdown();
+  }
+
+  function clearDropdownSelection() {
+    selectedIds.clear();
+    populateDropdown();
+  }
+
+  function toggleHelpMenu(event) {
+    event?.stopPropagation();
+    const panel = document.getElementById("helpPanel");
+    const btn = document.getElementById("btnHelpMenu");
+    if (!panel || !btn) return;
+    closeDropdown();
+    const isOpen = panel.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  function closeHelpMenu() {
+    const panel = document.getElementById("helpPanel");
+    const btn = document.getElementById("btnHelpMenu");
+    if (!panel || !btn) return;
+    panel.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+  }
+
+  function openUserGuide(sectionId) {
+    closeHelpMenu();
+    closeDropdown();
+    const backdrop = document.getElementById("guideBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.add("open");
+    document.body.style.overflow = "hidden";
+    const body = document.getElementById("guideBody");
+    if (sectionId) {
+      const target = document.getElementById(sectionId);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (body) {
+      body.scrollTop = 0;
+    }
+  }
+
+  function closeUserGuide() {
+    const backdrop = document.getElementById("guideBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  function handleGuideBackdropClick(event) {
+    if (event.target.id === "guideBackdrop") closeUserGuide();
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("multiDropdown");
+    if (wrap && !wrap.contains(e.target)) closeDropdown();
+    const helpWrap = document.getElementById("helpMenu");
+    if (helpWrap && !helpWrap.contains(e.target)) closeHelpMenu();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeDropdown();
+      closeHelpMenu();
+      closeUserGuide();
+    }
+  });
+
+  function swalToast(icon, title) {
+    if (typeof Swal === "undefined") {
+      document.getElementById("statusNote").textContent = title;
+      return;
+    }
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon,
+      title,
+      showConfirmButton: false,
+      timer: 2000,
+      timerProgressBar: true
+    });
+  }
+
+  function swalConfirm({ title, text, confirmButtonText, cancelButtonText, confirmButtonColor }) {
+    if (typeof Swal === "undefined") {
+      return Promise.resolve(confirm(`${title}\n${text}`));
+    }
+    return Swal.fire({
+      title,
+      text,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: confirmButtonColor || "#dc2626",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: confirmButtonText || "ඔව් (Yes)",
+      cancelButtonText: cancelButtonText || "අවලංගු කරන්න (Cancel)",
+      reverseButtons: true
+    }).then(result => result.isConfirmed);
   }
 
   function addSelected() {
-    const id = document.getElementById("selChecklist").value;
-    if (!id) return;
-    const existing = activeEntries.find(e => e.id === id);
-    if (existing) existing.qty = Math.min(4, existing.qty + 1);
-    else activeEntries.push({ id, qty: 1 });
+    if (!selectedIds.size) {
+      if (typeof Swal !== "undefined") {
+        Swal.fire({
+          icon: "info",
+          title: "විෂයයක් තෝරන්න",
+          text: "කරුණාකර Checklist Dropdown එකෙන් විෂයයක් හෝ කිහිපයක් තෝරන්න.",
+          confirmButtonColor: "#0f766e",
+          confirmButtonText: "හරි"
+        });
+      } else {
+        document.getElementById("statusNote").textContent = "විෂයයක් හෝ කිහිපයක් තෝරන්න";
+      }
+      return;
+    }
+    const catalogOrder = getCatalog().map(x => x.id);
+    const idsToAdd = catalogOrder.filter(id => selectedIds.has(id));
+    idsToAdd.forEach(id => {
+      const existing = activeEntries.find(e => e.id === id);
+      if (existing) existing.qty = Math.min(4, existing.qty + 1);
+      else activeEntries.push({ id, qty: 1 });
+    });
+    selectedIds.clear();
+    const searchEl = document.getElementById("inpSubjectSearch");
+    if (searchEl) searchEl.value = "";
+    closeDropdown();
+    populateDropdown();
     saveAndRender();
   }
 
   function addCustom() {
     const inp = document.getElementById("inpCustom");
     const label = inp.value.trim();
-    if (!label) return;
+    if (!label) {
+      swalToast("info", "අමතර විෂය නාමයක් ඇතුළත් කරන්න");
+      inp.focus();
+      return;
+    }
     const id = "custom_" + Date.now();
     customItems.push({ id, label, category: "Custom", checked: true });
     activeEntries.push({ id, qty: 1 });
     inp.value = "";
     populateDropdown();
     saveAndRender();
+    logUsage("custom_add");
+    swalToast("success", `"${label}" එක් කරන ලදී`);
   }
 
   function loadChecked() {
     activeEntries = getCatalog().filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
     saveAndRender();
+    swalToast("success", "මූලික විෂයයන් නැවත load කරන ලදී");
   }
 
-  function clearLabels() {
+  async function clearLabels() {
+    if (!activeEntries.length) {
+      swalToast("info", "ඉවත් කිරීමට ලේබල් නොමැත");
+      return;
+    }
+    const ok = await swalConfirm({
+      title: "සියලු ලේබල් ඉවත් කරන්නද?",
+      text: "Clear all labels from the sheet?",
+      confirmButtonText: "ඔව්, ඉවත් කරන්න",
+      cancelButtonText: "අවලංගු කරන්න",
+      confirmButtonColor: "#dc2626"
+    });
+    if (!ok) return;
     activeEntries = [];
     saveAndRender();
+    swalToast("success", "සියලු ලේබල් ඉවත් කරන ලදී");
   }
 
   function changeQty(id, delta) {
@@ -329,6 +1287,9 @@
       cls: document.getElementById("inpClass").value,
       sec: document.getElementById("selSection").value,
       school: document.getElementById("inpSchool").value,
+      subjectLang,
+      labelSize,
+      labelColor,
       customItems,
       activeEntries
     };
@@ -344,32 +1305,111 @@
       if (typeof data.cls === "string") document.getElementById("inpClass").value = data.cls;
       if (typeof data.sec === "string") document.getElementById("selSection").value = data.sec;
       if (typeof data.school === "string") document.getElementById("inpSchool").value = data.school;
+      if (data.subjectLang === "en" || data.subjectLang === "si") subjectLang = data.subjectLang;
+      if (data.labelSize === "compact" || data.labelSize === "normal" || data.labelSize === "large") labelSize = data.labelSize;
+      if (ALLOWED_COLORS.includes(data.labelColor)) labelColor = data.labelColor;
       if (Array.isArray(data.customItems)) customItems = data.customItems;
       if (Array.isArray(data.activeEntries)) activeEntries = data.activeEntries;
     } catch (_) {}
   }
 
-  function resetDefaults() {
+  async function resetDefaults() {
+    const ok = await swalConfirm({
+      title: "මුල් තත්ත්වයට පත් කරන්නද?",
+      text: "Reset all fields, style settings, and saved labels?",
+      confirmButtonText: "ඔව්, Reset කරන්න",
+      cancelButtonText: "අවලංගු කරන්න",
+      confirmButtonColor: "#dc2626"
+    });
+    if (!ok) return;
     localStorage.removeItem(STORAGE_KEY);
-    document.getElementById("inpName").value = "තෙදස් ලෝසිලු බණ්ඩාර";
+    document.getElementById("inpName").value = "";
     document.getElementById("inpClass").value = "4 ශ්‍රේණිය";
     document.getElementById("selSection").value = "";
-    document.getElementById("inpSchool").value = "අම්/ විහාරමහාදේවී ප්‍රාථමික විද්‍යාලය";
+    document.getElementById("inpSchool").value = "";
+    const searchEl = document.getElementById("inpSubjectSearch");
+    if (searchEl) searchEl.value = "";
+    subjectLang = "si";
+    labelSize = "normal";
+    labelColor = "#0f172a";
     customItems = [];
+    selectedIds.clear();
+    closeDropdown();
     activeEntries = baseChecklist.filter(x => x.checked).map(x => ({ id: x.id, qty: 1 }));
+    updateLangButtons();
+    applyLabelStyle();
     populateDropdown();
     saveAndRender();
+    swalToast("success", "මුල් තත්ත්වයට පත් කරන ලදී");
   }
 
   function copyJson() {
     const catalog = getCatalog();
     const out = activeEntries.map(e => {
       const item = catalog.find(c => c.id === e.id);
-      return item ? { label: item.label, qty: e.qty } : null;
+      return item ? { label: getSubjectLabel(item), qty: e.qty } : null;
     }).filter(Boolean);
     navigator.clipboard?.writeText(JSON.stringify(out, null, 2));
-    document.getElementById("statusNote").textContent = "JSON copied";
+    swalToast("success", "JSON copied to clipboard!");
+    logUsage("copy_json");
   }
+
+  function getClientId() {
+    try {
+      const key = "book_labels_client_id";
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = (window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
+        localStorage.setItem(key, id);
+      }
+      return id;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  let lastPrintLogTs = 0;
+
+  function logUsage(action) {
+    if (location.protocol === "file:") return;
+    if (action === "print") {
+      const now = Date.now();
+      if (now - lastPrintLogTs < 2000) return;
+      lastPrintLogTs = now;
+    }
+    try {
+      const catalog = getCatalog();
+      const subjects = activeEntries.map(e => {
+        const item = catalog.find(c => c.id === e.id);
+        return item ? { label: getSubjectLabel(item), qty: e.qty } : null;
+      }).filter(Boolean);
+      const totalLabels = subjects.reduce((sum, s) => sum + s.qty, 0);
+      const payload = {
+        action,
+        client_id: getClientId(),
+        student_name: document.getElementById("inpName").value.trim(),
+        grade: document.getElementById("inpClass").value.trim(),
+        section: document.getElementById("selSection").value,
+        school: document.getElementById("inpSchool").value.trim(),
+        subject_lang: subjectLang,
+        total_labels: totalLabels,
+        subjects
+      };
+      fetch("log.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function printLabels() {
+    logUsage("print");
+    window.print();
+  }
+
+  window.addEventListener("beforeprint", () => logUsage("print"));
 
   function saveAndRender() {
     saveState();
@@ -402,10 +1442,10 @@
     }
 
     grid.innerHTML = expanded.map(({ item, qty, isFirst }) => {
-      const isEn = item.label === "English";
+      const isEn = subjectLang === "en" || item.label === "English";
       const meta = isEn
-        ? `Name: ${lineOrValue(name, "....................................")}<br>Class: ${lineOrValue(clsDisplay, "Grade 4")} &nbsp;|&nbsp; School: ${lineOrValue(school, "........................")}`
-        : `නම: ${lineOrValue(name, "....................................")}<br>පන්තිය: ${lineOrValue(clsDisplay, "4 ශ්‍රේණිය")} &nbsp;|&nbsp; පාසල: ${lineOrValue(school, "........................")}`;
+        ? `${lineOrValue(name, "....................................")}<br>${lineOrValue(clsDisplay, "Grade 4")}<br>${lineOrValue(school, "........................")}`
+        : `${lineOrValue(name, "....................................")}<br>${lineOrValue(clsDisplay, "4 ශ්‍රේණිය")}<br>${lineOrValue(school, "........................")}`;
 
       const controls = isFirst
         ? `<div class="controls-top">
@@ -419,7 +1459,7 @@
       return `
         <div class="label">
           ${controls}
-          <div class="title">${escapeHtml(clsDisplay)} — ${escapeHtml(item.label)}</div>
+          <div class="title">${escapeHtml(getSubjectLabel(item))}</div>
           <div class="meta">${meta}</div>
         </div>
       `;
@@ -427,8 +1467,23 @@
   }
 
   loadState();
+  updateLangButtons();
+  applyLabelStyle();
   populateDropdown();
   renderLabels();
+  try {
+    if (!sessionStorage.getItem("book_labels_opened")) {
+      sessionStorage.setItem("book_labels_opened", "1");
+      logUsage("page_open");
+    }
+  } catch (_) {}
+  try {
+    const GUIDE_SEEN_KEY = "book_labels_guide_seen";
+    if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+      localStorage.setItem(GUIDE_SEEN_KEY, "1");
+      openUserGuide();
+    }
+  } catch (_) {}
 </script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+# Local secrets and runtime logs
+config.php
+logs/*.php
+
+# OS metadata
+desktop.ini
+Thumbs.db
